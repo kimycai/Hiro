@@ -36,7 +36,7 @@ system-ca = ["truststore>=0.10"]
 dev = ["build>=1.0", "mypy>=1.8", "truststore>=0.10"]
 
 [project.scripts]
-hiro = "hiro.cli:main"
+hiro = "hiro.cli:main"\nhiro-server = "hiro.http_api:main"
 
 [project.urls]
 Homepage = "https://github.com/SyngUp/Hiro"
