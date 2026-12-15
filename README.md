@@ -69,6 +69,54 @@ First-time use consists of three steps: initialize a device identity, sign in, a
 
    On completion, a summary with the output path, file size, and duration is printed. The resulting file opens directly in any local media player.
 
+## HTTP API (wrapper-lite-style facade)
+
+Hiro can expose a single-port HTTP API using the same response envelope as
+wrapper-lite:
+
+```json
+{"code":0,"msg":"SUCCESS","data":{...}}
+```
+
+Start the service (loopback only by default):
+
+```bash
+hiro-server --host 127.0.0.1 --port 12340
+```
+
+Supported routes:
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/status` | GET | Service version and supported-route capabilities |
+| `/run` | POST | Run Hiro's normal authorized media download workflow |
+| `/radio` | POST | Run Hiro's radio workflow |
+
+Example:
+
+```bash
+curl http://127.0.0.1:12340/status
+
+curl -X POST http://127.0.0.1:12340/run \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://music.apple.com/us/song/example/1440000000","quality":"alac","out":"downloads/"}'
+```
+
+The `/run` and `/radio` request body accepts `url` (required), `quality`
+(optional: `alac`, `hi-res`, `atmos`, `ac3`, `aac`, or `auto`),
+`out` (optional), and `overwrite` (optional boolean). Requests use Hiro's
+existing CLI workflow and local session/device state.
+
+For compatibility clarity, wrapper-lite's `/m3u8`, `/key`, `/lyrics`,
+`/webplayback`, and `/license` routes are not implemented by this facade;
+they return HTTP 501. In particular, Hiro does not expose raw content keys,
+license challenges/responses, or protected HLS key material through this API.
+
+**Security:** the API has no authentication and may trigger account-backed
+downloads. Keep it bound to `127.0.0.1`; do not expose port 12340 to a LAN or
+the public internet. Use a trusted reverse proxy with authentication if remote
+access is required.
+
 ## Downloading
 
 ### Albums and Playlists
