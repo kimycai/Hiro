@@ -58,6 +58,10 @@ class HiroRequestHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         path = urlparse(self.path).path
+        if path in {"/m3u8", "/key", "/lyrics", "/webplayback"}:
+            self._send(501, _envelope(501, "NOT_IMPLEMENTED",
+                {"endpoint": path, "reason": "This protected-resource endpoint is not exposed by Hiro's HTTP API."}))
+            return
         if path == "/status":
             self._send(200, _envelope(0, "SUCCESS", {
                 "service": "hiro",
@@ -80,9 +84,12 @@ class HiroRequestHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         path = urlparse(self.path).path
-        if path in {"/m3u8", "/key", "/lyrics", "/webplayback", "/license"}:
+        if path == "/license":
             self._send(501, _envelope(501, "NOT_IMPLEMENTED",
-                {"endpoint": path, "reason": "This endpoint is not exposed by Hiro's HTTP API."}))
+                {"endpoint": path, "reason": "License challenge/response handling is not exposed by Hiro's HTTP API."}))
+            return
+        if path in {"/m3u8", "/key", "/lyrics", "/webplayback"}:
+            self._send(405, _envelope(405, "METHOD_NOT_ALLOWED", {"expected": "GET"}))
             return
         if path not in {"/run", "/radio"}:
             self._send(404, _envelope(404, "NOT_FOUND", None))
